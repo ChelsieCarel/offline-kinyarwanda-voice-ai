@@ -1,4 +1,4 @@
-Assistant Vocal 100 % Hors Ligne pour le Kinyarwanda (Mbaza-ASR + Gemma 4 ONNX)
+# Assistant Vocal 100 % Hors Ligne pour le Kinyarwanda (Mbaza-ASR + Gemma 4 ONNX)
 
 Application vocale locale et autonome conçue pour fonctionner **sans connexion Internet** et **sans carte graphique (GPU)** sur un ordinateur portable standard sous contrainte matérielle (Intel Core i5-1145G7, 16 Go RAM, ~8 Go d'espace disque libre).
 
@@ -99,7 +99,7 @@ python tests/test_pipeline_checks.py
 
 * **Gestion séquentielle de la RAM** : L'application libère automatiquement Mbaza-ASR de la mémoire (gc.collect()) avant de charger Gemma 4 ONNX, maintenant la consommation maximale autour de 2,65 Go sur un PC de 16 Go.
 
-* **Compromis CPU vs NPU **: La quantification INT8 rend la reconnaissance vocale quasi instantanée (RTF = 0,107). En revanche, le modèle Gemma 4 E2B q2f16 effectue des conversions logicielles FP16 vers FP32 sur processeur x86 standard (~0,21–0,27 tok/s) et présente des répétitions lexicales en kinyarwanda. Une conversion au format GGUF INT4 pur CPU ou un déploiement sur smartphone doté d'un NPU dédié résoudrait ce goulot d'étranglement.
+* **Compromis CPU vs NPU**: La quantification INT8 rend la reconnaissance vocale quasi instantanée (RTF = 0,107). En revanche, le modèle Gemma 4 E2B q2f16 effectue des conversions logicielles FP16 vers FP32 sur processeur x86 standard (~0,21–0,27 tok/s) et présente des répétitions lexicales en kinyarwanda. Une conversion au format GGUF INT4 pur CPU ou un déploiement sur smartphone doté d'un NPU dédié résoudrait ce goulot d'étranglement.
 
 ---
 
