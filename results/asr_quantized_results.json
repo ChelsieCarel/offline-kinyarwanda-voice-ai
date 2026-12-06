@@ -1,0 +1,126 @@
+{
+  "optimization_method": "NeMo ONNX Export + ONNX Runtime Dynamic INT8 Quantization (QUInt8)",
+  "artifact_path": "models/mbaza_asr_int8.onnx",
+  "comparison": {
+    "disk_size_mb": {
+      "baseline_nemo_fp32": 464.16,
+      "exported_onnx_fp32": 483.53,
+      "optimized_onnx_int8": 137.26,
+      "variation_vs_baseline_pct": -70.43
+    },
+    "load_time_sec": {
+      "optimized_onnx_int8": 1.71
+    },
+    "peak_ram_mb": {
+      "ram_before_mb": 1101.79,
+      "optimized_onnx_int8": 1606.85
+    },
+    "inference_speed_rtf": {
+      "optimized_onnx_int8": 0.107
+    },
+    "quality_wer_pct": {
+      "optimized_onnx_int8": 4.96
+    }
+  },
+  "samples": [
+    {
+      "id": 1,
+      "audio": "data/audio/kin_afrivoice_test_01.wav",
+      "duration_sec": 14.76,
+      "inference_sec": 1.591,
+      "wer_pct": 0.0,
+      "reference": "umugore uri mu murima w'urutoki wambaye agapira ka oranje n'ijipo y'igitenge irimo ibara ry'icyatsi umuhondo n'ubururu inyuma ye hari ibindi biti bitari insina ndetse n'insina",
+      "prediction_int8": "umugore uri mu murima w'urutoki wambaye agapira ka oranje n'ijipo y'igitenge irimo ibara ry'icyatsi umuhondo n'ubururu inyuma ye hari ibindi biti bitari insina ndetse n'insina"
+    },
+    {
+      "id": 2,
+      "audio": "data/audio/kin_afrivoice_test_02.wav",
+      "duration_sec": 14.88,
+      "inference_sec": 1.56,
+      "wer_pct": 0.0,
+      "reference": "inkoko zifite ibara ry'umweru zirimo kurya bakoresheje agakoresho kabugenewe mu kuzigaburira ako gakoresho gafite ibara ry'umweru hasi gafite ibara ry'umutuku",
+      "prediction_int8": "inkoko zifite ibara ry'umweru zirimo kurya bakoresheje agakoresho kabugenewe mu kuzigaburira ako gakoresho gafite ibara ry'umweru hasi gafite ibara ry'umutuku"
+    },
+    {
+      "id": 3,
+      "audio": "data/audio/kin_afrivoice_test_03.wav",
+      "duration_sec": 15.0,
+      "inference_sec": 1.763,
+      "wer_pct": 4.17,
+      "reference": "abagore n'abagabo bari mu muririma bose bafite amasuka umwe muri bo arayazamuye inyuma yabo hari umurima uteyemo insina n'iruhande rwabo inyuma yabo hari umusozi",
+      "prediction_int8": "abagore n'abagabo bari mu murima bose bafite amasuka umwe muri bo arayazamuye inyuma yabo hari umurima uteyemo insina n'iruhande rwabo inyuma yabo hari umusozi"
+    },
+    {
+      "id": 4,
+      "audio": "data/audio/kin_afrivoice_test_04.wav",
+      "duration_sec": 15.0,
+      "inference_sec": 1.6,
+      "wer_pct": 0.0,
+      "reference": "ikiganza cy'umuntu wirabura gifashe agacupa gafite ibara ry'umweru n'umufuniko w'umutuku kariho icyapa cyandikishijweho amagambo ari mu mabara atandukanye nk'umukara ubururu umutuku na oranje",
+      "prediction_int8": "ikiganza cy'umuntu wirabura gifashe agacupa gafite ibara ry'umweru n'umufuniko w'umutuku kariho icyapa cyandikishijweho amagambo ari mu mabara atandukanye nk'umukara ubururu umutuku na oranje"
+    },
+    {
+      "id": 5,
+      "audio": "data/audio/kin_afrivoice_test_05.wav",
+      "duration_sec": 15.0,
+      "inference_sec": 1.564,
+      "wer_pct": 9.09,
+      "reference": "ingurube ifite ibara ry'umweru n'umukara iryamye hasi mu kibuti kibakishijwe imbaho hasi hubakishijwe sima utubwana twayo turimo konka utundi turi ku ruhande",
+      "prediction_int8": "ingurube ifite ibara ry'umweru n'umukara iryamye hasi mu kibuti cyubakishijwe imbaho hasi hubakishijwe sima utuwana twayo turimo konka utundi turi ku ruhande"
+    },
+    {
+      "id": 6,
+      "audio": "data/audio/kin_afrivoice_test_06.wav",
+      "duration_sec": 15.0,
+      "inference_sec": 1.526,
+      "wer_pct": 20.0,
+      "reference": "ishyamba rinini cyane ririmo ibyatsi bidatoshye ririmo n'ibiti birebire cyane bigandaye ririmo imbogo nyinshi cyane zifite amahembe ahese ndetse n'amatwi ni imbogo nini cyane rwose",
+      "prediction_int8": "ishyamba rinini cyane ririmo ibyatsi bidatoshye birimo n'ibiti birebire cyane biganda birimo imboga nyinshi cyane zifite amahembe ahese ndetse n'amatwi ni imboga nini cyane rwose"
+    },
+    {
+      "id": 7,
+      "audio": "data/audio/kin_afrivoice_test_07.wav",
+      "duration_sec": 15.0,
+      "inference_sec": 1.602,
+      "wer_pct": 4.55,
+      "reference": "urugomero rw'amazi akoreshwa mu kuvomerera rukikijwe n'inkingi z'umutuku n'umweru hakurya yaho hari imirima imeze neza iri mu ibara ry'icyatsi imeze neza rwose",
+      "prediction_int8": "urugomero rw'amazi akoreshwa mu kuvomera rukikijwe n'inkingi z'umutuku n'umweru hakurya yaho hari imirima imeze neza iri mu ibara ry'icyatsi imeze neza rwose"
+    },
+    {
+      "id": 8,
+      "audio": "data/audio/kin_afrivoice_test_08.wav",
+      "duration_sec": 15.0,
+      "inference_sec": 1.551,
+      "wer_pct": 0.0,
+      "reference": "umugabo wambaye umupira w'ingofero wa kake n'ipantaro y'ikoboyi na bote z'icyatsi uri mu murima w'ibigori akaboko ke k'iburyo karimo gushishura ikigori ak'ibumoso karagifashe",
+      "prediction_int8": "umugabo wambaye umupira w'ingofero wa kake n'ipantaro y'ikoboyi na bote z'icyatsi uri mu murima w'ibigori akaboko ke k'iburyo karimo gushishura ikigori ak'ibumoso karagifashe"
+    },
+    {
+      "id": 9,
+      "audio": "data/audio/kin_afrivoice_test_09.wav",
+      "duration_sec": 15.12,
+      "inference_sec": 1.593,
+      "wer_pct": 9.09,
+      "reference": "ibigori byiza cyane bimaze kwera ndetse byumiye ku biti byabyo bigaragaza yuko bizavamo umusaruro mwiza rwose ibi bigori byeze neza cyane pe",
+      "prediction_int8": "ibigori byiza cyane bimaze kra ndetse byumiye ku biti byabyo bigaragaza yuko bizabaha umusaruro mwiza rwose ibi bigori byeze neza cyane pe"
+    },
+    {
+      "id": 10,
+      "audio": "data/audio/kin_afrivoice_test_10.wav",
+      "duration_sec": 15.12,
+      "inference_sec": 1.598,
+      "wer_pct": 5.88,
+      "reference": "abantu babiri bari mu murima w'inyanya umwe muri bo ni umugabo ufite inyanya mu ntoki wambaye agapira k'umukara n'ipantaro y'umukara ndetse n'umwana urimo guseka na we ufite inyanya mu ntoki wambaye ishati n'agakabutura k'ubururu",
+      "prediction_int8": "abantu babiri bari mu murima w'inyanya umwe muri bo ni umugabo ufite inyanya mu ntoki wambaye agapira k'umukara n'ipantaro y'umukara ndetse n'umwana urimo guseka nawe ufite inyanya mu ntoki wambaye ishati n'agakabutura k'ubururu"
+    },
+    {
+      "id": 11,
+      "audio": "data/audio/kin_afrivoice_test_11.wav",
+      "duration_sec": 15.12,
+      "inference_sec": 1.632,
+      "wer_pct": 0.0,
+      "reference": "umugore wambaye ikote ry'umukara n'ikanzu irimo ibara ry'umutuku n'umuhondo wunamye urimo kubagarira ikawa inyuma ye hari ibiti by'amakawa byinshi ndetse n'ibindi birebire",
+      "prediction_int8": "umugore wambaye ikote ry'umukara n'ikanzu irimo ibara ry'umutuku n'umuhondo wunamye urimo kubagarira ikawa inyuma ye hari ibiti by'amakawa byinshi ndetse n'ibindi birebire"
+    }
+  ]
+}
