@@ -1,42 +1,107 @@
-# Pipeline Vocal 100 % Hors Ligne pour le Kinyarwanda (Mbaza-ASR + Gemma 4 ONNX)
+Assistant Vocal 100 % Hors Ligne pour le Kinyarwanda (Mbaza-ASR + Gemma 4 ONNX)
 
-Prototype d'assistant vocal local et autonome conçu pour fonctionner **sans connexion Internet** et **sans GPU** sur des environnements matériels contraints (laptops de terrain, postes communautaires, appareils embarqués).
+Application vocale locale et autonome conçue pour fonctionner **sans connexion Internet** et **sans carte graphique (GPU)** sur un ordinateur portable standard sous contrainte matérielle (Intel Core i5-1145G7, 16 Go RAM, ~8 Go d'espace disque libre).
 
-Le système enchaîne localement :
-1. **Reconnaissance vocale (ASR) :** `DigitalUmuganda/Mbaza-ASR-Afrivoice-660h` (NeMo Conformer/CTC BPE).
-2. **Compréhension et génération (LLM) :** `onnx-community/gemma-4-E2B-it-qat-mobile-ONNX` (architecture Google Gemma 4 QAT quantifiée exécutée via ONNX Runtime pur sur CPU).
+* **Démonstration vidéo :** `[Insérer ici ton lien Google Drive en accès lecture]`
+* **Modèle de reconnaissance vocale (ASR) :** `DigitalUmuganda/Mbaza-ASR-Afrivoice-660h` (référence `FP32` et version optimisée localement `ONNX INT8`)
+* **Modèle de compréhension et réponse (LLM) :** `onnx-community/gemma-4-E2B-it-qat-mobile-ONNX` (exécuté via ONNX Runtime CPU)
 
 ---
 
-## 1. Architecture du Projet
+## 1. Architecture et Organisation du Dépôt
 
-```text
-offline_voice_ai/
-├── data/
-│   ├── audio/                     # Échantillons audio Kinyarwanda (.wav, 16 kHz mono)
-│   └── eval_dataset.json          # Jeu d'évaluation verrouillé (transcriptions & 5 prompts)
-├── results/
-│   ├── asr_benchmark_results.json # Métriques détaillées ASR (WER, RTF, RAM)
-│   ├── llm_benchmark_results.json # Métriques détaillées LLM (tok/s, latence, RAM)
-│   └── pipeline_e2e_results.json  # Trace d'exécution complète Audio -> ASR -> LLM
-├── src/
-│   ├── run_asr_benchmark.py       # Évaluation autonome du modèle Mbaza-ASR
-│   ├── run_llm_benchmark.py       # Évaluation autonome du modèle Gemma 4 E2B ONNX
-│   └── pipeline.py                # Pipeline intégré 100 % hors ligne avec gestion mémoire
-├── requirements.txt
-└── README.md
+* `src/run_asr_benchmark.py` : Évaluation individuelle du modèle vocal de référence (`Mbaza-ASR FP32`).
+* `src/quantize_and_eval_asr.py` : Export ONNX et quantification dynamique `INT8` (`QUInt8`) de `Mbaza-ASR`, suivis de son évaluation comparative.
+* `src/run_llm_benchmark.py` : Évaluation individuelle du modèle de réponse (`Gemma 4 E2B ONNX`) sur 5 consignes fixes en kinyarwanda.
+* `src/pipeline.py` : Pipeline complet 100 % hors ligne (`HF_HUB_OFFLINE=1`) enchaînant ASR et LLM avec libération séquentielle de la RAM.
+* `src/app.py` : Interface web locale **Streamlit** (enregistrement micro, téléversement audio, gestion du silence/fichiers invalides, modes mémoire séquentiel/simultané, simulateur isolé d'erreur ASR).
+* `tests/test_pipeline_checks.py` : Contrôles automatisés vérifiant le calcul du WER et le rejet des fichiers corrompus ou silencieux.
+* `data/eval_dataset.json` : Jeu d'évaluation verrouillé (11 extraits audio AfriVoice avec transcriptions vérifiées + 5 consignes LLM).
+* `results/` : Journaux JSON bruts de toutes les mesures (`asr_benchmark_results.json`, `asr_quantized_results.json`, `llm_benchmark_results.json`, `pipeline_e2e_results.json`, `streamlit_demo_logs.json`).
 
+---
 
-Décisions d'ingénierie et gestion des contraintes matériellesEnvironnement matériel cible : Windows 10 Pro, Intel Core i5-1145G7 (CPU-only), 16 Go RAM, 8 Go d'espace disque disponible.Sélection de la variante Gemma 4 QAT (E2B ONNX, ~2,29 Go) : Face à la contrainte stricte de stockage (8 Go libres) et à l'absence de GPU dédié, le checkpoint massif 12B non quantifié (~24 Go) a été écarté au profit de la variante Gemma 4 E2B QAT quantifiée au format ONNX (decoder_model_merged_q2f16.onnx + embed_tokens_q2f16.onnx, en excluant les encodeurs audio/vision non requis).Gestion séquentielle de la RAM (unload_asr) : Dans src/pipeline.py, le modèle ASR est déchargé de la mémoire (gc.collect()) immédiatement après la transcription avant d'initialiser les sessions ONNX du LLM, plafonnant le pic de consommation mémoire global à 2,64 Go.Exécution 100 % hors ligne : Les variables d'environnement HF_HUB_OFFLINE=1 et TRANSFORMERS_OFFLINE=1 garantissent qu'aucune requête réseau n'est émise lors de l'inférence bout-en-bout.2. Résultats Expérimentaux (Benchmarks sur CPU)A. Benchmark ASR (DigitalUmuganda/Mbaza-ASR-Afrivoice-660h)MétriqueValeur mesuréeObservationWER moyen (Word Error Rate)4,96 %Excellente fidélité acoustique et orthographique en kinyarwandaRTF moyen (Real-Time Factor)0,187 (0,083 sur test_02)~5× à 12× plus rapide que le temps réel sur CPUEmpreinte RAM (Pic)1 580 MB (1,58 Go)Léger et stable sur CPUB. Benchmark LLM (onnx-community/gemma-4-E2B-it-qat-mobile-ONNX, 5 prompts Kinyarwanda)MétriqueValeur mesuréeObservationTemps de chargement ONNX8,65 sInitialisation des sessions embed_tokens + decoder (35 couches)Débit moyen de génération0,21 tok/s (jusqu'à 0,27 tok/s)Goulot lié aux conversions logicielles FP16 $\rightarrow$ FP32 sur CPU x86Latence moyenne / prompt89,87 s (20 tokens max)Mesurée en exécution autoregressif pure ONNX RuntimeEmpreinte RAM (Pic)1 867,85 MB (1,87 Go)Compatible avec les appareils à mémoire limitéeC. Exécution Bout-en-Bout (src/pipeline.py sur kin_afrivoice_test_02.wav, 14,88 s)Étape du PipelineTemps de chargementLatence d'inférenceEmpreinte RAM1. Transcription (Mbaza-ASR)2,32 s1,238 s (RTF : 0,083)1 574,07 MB2. Génération (Gemma 4 E2B ONNX)4,73 s72,931 s (20 tokens @ 0,27 tok/s)2 198,15 MBTotal Bout-en-Bout7,05 s74,169 sPic : 2 644,41 MB (2,64 Go)Exemple de transcription ASR produite (kin_afrivoice_test_02.wav) :"inkoko zifite ibara ry'umweru zirimo kurya bakoresheje agakoresho kabugenewe mu kuzigaburira ako gakoresho gafite ibara ry'umweru hasi gafite ibara ry'umutuku"3. Analyse Critique et Perspectives d'OptimisationCompromis Taille vs Maîtrise Linguistique Basse Ressource :Si la variante compacte E2B (2B paramètres) valide la faisabilité mémoire (< 2 Go RAM), sa capacité réduite entraîne des répétitions lexicales en kinyarwanda et un repli ponctuel vers l'anglais sur des tâches complexes d'extraction d'entités (Prompt 4).Recommandation de production : Déployer la variante Gemma 4 E4B ou 12B QAT sur serveur local communautaire ou smartphone équipé d'un NPU dédié.Accélération Matérielle (NPU/GPU vs CPU x86) :Le modèle q2f16 repose sur des tenseurs float16 optimisés pour les accélérateurs mobiles (Android NNAPI / QNN / Metal). Sur processeur x86 sans NPU, ONNX Runtime convertit chaque opération FP16 en FP32, réduisant le débit à ~0,21–0,27 tok/s. Sur smartphone mobile moderne ou via quantification INT4 pure CPU (GGUF Q4_0), un gain de vitesse de $10\times$ à $25\times$ est attendu.4. Installation et ExécutionPowerShell# 1. Créer et activer l'environnement virtuel
+## 2. Environnement Matériel, Logiciel et Dépendances
+
+| Composant | Spécification utilisée |
+| :--- | :--- |
+| **Processeur** | Intel Core i5-1145G7 (x86_64, 4 cœurs, CPU uniquement) |
+| **Mémoire vive (RAM)** | 16 Go |
+| **Stockage disponible** | ~8 Go libres sur disque |
+| **Système d'exploitation** | Windows 10 Professionnel (64 bits) |
+| **Langage et moteurs** | Python 3.11, PyTorch (CPU), ONNX Runtime (`CPUExecutionProvider`), Streamlit |
+| **Bibliothèques clés** | `nemo_toolkit[asr]`, `torch`, `onnxruntime`, `transformers`, `streamlit`, `soundfile`, `librosa`, `jiwer`, `psutil` |
+
+---
+
+## 3. Commandes Reproductibles (Installation, Transformation et Exécution)
+
+### Étape 1 : Installation de l'environnement (Internet requis uniquement ici)
+
+```powershell
+git clone [https://github.com/ChelsieCarel/offline-kinyarwanda-voice-ai.git](https://github.com/ChelsieCarel/offline-kinyarwanda-voice-ai.git)
+cd offline-kinyarwanda-voice-ai
 python -m venv env
 .\env\Scripts\Activate.ps1
-
-#  2. Installer les dépendances
 pip install -r requirements.txt
 
-# 3. Exécuter les benchmarks individuels (télécharge et met en cache les modèles)
+```
+### Étape 2 : Évaluation des modèles de référence
+
+```powershell
 python src/run_asr_benchmark.py
 python src/run_llm_benchmark.py
+```
 
-# 4. Exécuter le pipeline complet 100 % hors ligne
+### Étape 3 : Quantification locale du modèle vocal (NeMo FP32 -> ONNX INT8)
+
+```powershell
+python src/quantize_and_eval_asr.py
+```
+
+### Étape 4 : Exécution 100 % hors ligne (Application Streamlit, Pipeline CLI et Tests)
+
+```powershell
+# Lancer l'interface utilisateur locale Streamlit
+streamlit run src/app.py --server.address 127.0.0.1
+
+# Ou exécuter le pipeline en ligne de commande
 python src/pipeline.py --audio data/audio/kin_afrivoice_test_02.wav --max-tokens 20
+
+# Lancer les contrôles automatisés (WER, détection de silence et fichiers invalides)
+python tests/test_pipeline_checks.py
+```
+
+## 4. Résultats Mesurés et Comparaison des Optimisations
+
+### A: Optimisation du modèle vocal (Mbaza-ASR-Afrivoice-660h sur 11 extraits audio)
+
+|Métrique |Ligne de base (NeMo FP32) |Modèle optimisé (ONNX INT8) | Variation|
+| :--- | :--- |:--- | :--- |
+| Taille sur disque	 |464,16 Mo	| 137,26 Mo	| -70,43 %| 
+| Temps de chargement  |	2,32 s| 	1,71 s| 	-26,29 %| 
+| Pic mémoire (RAM)	 |1 580,00 Mo	| 1 606,85 Mo| 	+1,70 %| 
+| Vitesse (RTF global)  |	0,187| 	0,107| 	-42,78 % (plus rapide)| 
+| Qualité (WER global) |	4,96 %| 	4,96 %| 	0,00 % (aucune perte)| 
+
+
+### B: Performances du modèle de réponse (Gemma 4 E2B QAT ONNX) et du Pipeline Complet
+
+|Configuration testée| 	Temps de chargement	| Vitesse / Latence	| Pic mémoire (RAM)|
+| :--- | :--- |:--- | :--- |
+|LLM seul (5 prompts, 20 tokens max)| 8,65 s|	0,21 tok/s (moy. 89,87 s)	|1 867,85 Mo (1,87 Go)|
+|Pipeline CLI complet (test_02.wav)| 	7,05 s| 	74,17 s (ASR 1,24 s + LLM 72,93 s)	|2 644,41 Mo (2,64 Go)|
+|Application Streamlit (3 requêtes suivies)| 	Séquentiel| 	260,2 s à 332,3 s / requête	| 2 658,53 Mo (2,66 Go)|
+
+
+
+## 5. Choix d'Architecture et Limites Observées
+
+* **Gestion séquentielle de la RAM** : L'application libère automatiquement Mbaza-ASR de la mémoire (gc.collect()) avant de charger Gemma 4 ONNX, maintenant la consommation maximale autour de 2,65 Go sur un PC de 16 Go.
+
+* **Compromis CPU vs NPU **: La quantification INT8 rend la reconnaissance vocale quasi instantanée (RTF = 0,107). En revanche, le modèle Gemma 4 E2B q2f16 effectue des conversions logicielles FP16 vers FP32 sur processeur x86 standard (~0,21–0,27 tok/s) et présente des répétitions lexicales en kinyarwanda. Une conversion au format GGUF INT4 pur CPU ou un déploiement sur smartphone doté d'un NPU dédié résoudrait ce goulot d'étranglement.
+
+---
+
+
+
