@@ -3,6 +3,7 @@
 Application vocale locale et autonome conçue pour fonctionner **sans connexion Internet** et **sans carte graphique (GPU)** sur un ordinateur portable standard sous contrainte matérielle (Intel Core i5-1145G7, 16 Go RAM, ~8 Go d'espace disque libre).
 
 * **Démonstration vidéo :** (https://drive.google.com/file/d/1jfxYvr1wWb7Ev3GfMmK1ADjMNR5UBRUP/view?usp=sharing)
+* **Rapport Technique PDF :** ()
 * **Modèle de reconnaissance vocale (ASR) :** `DigitalUmuganda/Mbaza-ASR-Afrivoice-660h` (référence `FP32` et version optimisée localement `ONNX INT8`)
 * **Modèle de compréhension et réponse (LLM) :** `onnx-community/gemma-4-E2B-it-qat-mobile-ONNX` (exécuté via ONNX Runtime CPU)
 
